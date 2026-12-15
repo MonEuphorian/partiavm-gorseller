@@ -9,13 +9,36 @@ DESC = ("Örümcek Adam Siyah Rakamlı Balon Set. Paket İçeriği: Rakam Folyo 
         "Mavi Pastel Latex Balon 30 cm: 4 adet. Siyah Pastel Latex Balon 30 cm: 4 adet. Folyo Balon Şişirme Pipeti: 1 adet. "
         "Örümcek çocuk doğum günü konsepti için uygundur. Not: Tüm set balonlar şişirilmemiş olarak gönderilmektedir.")
 items = []
+shown = False
 for n in range(1, 10):
     bc = f"19850204098{n}A"
-    items.append({"barcode": bc, "title": TITLE, "description": DESC, "productMainId": "Örümcek-1", "brandId": 991414,
-                  "categoryId": 2926, "stockCode": bc, "vatRate": 20, "shipmentAddressId": 5746122, "returningAddressId": 5746123})
+    d = json.loads(curl(["-H", UA, f"{B}/products/unapproved?barcode={bc}"]))
+    c = d.get("content", [])
+    if not c:
+        print(bc, "bulunamadi:", json.dumps(d, ensure_ascii=False)[:200])
+        continue
+    p = c[0]
+    if not shown:
+        print("alanlar:", sorted(p.keys()))
+        print("durum:", p.get("status"), "| neden:", json.dumps(p.get("rejectReasonDetails") or p.get("rejectReasons"), ensure_ascii=False)[:300])
+        print("ornek attributes:", json.dumps(p.get("attributes"), ensure_ascii=False)[:500])
+        shown = True
+    attrs = []
+    for a in p.get("attributes", []):
+        aid = a.get("attributeId")
+        if a.get("attributeValueId") is not None:
+            attrs.append({"attributeId": aid, "attributeValueId": a["attributeValueId"]})
+        else:
+            attrs.append({"attributeId": aid, "customAttributeValue": a.get("attributeValue") or a.get("customAttributeValue")})
+    items.append({"barcode": bc, "title": TITLE, "description": DESC, "productMainId": p.get("productMainId", "Örümcek-1"),
+        "brandId": p.get("brandId", 991414), "categoryId": p.get("pimCategoryId") or p.get("categoryId") or 2926,
+        "stockCode": p.get("stockCode", bc), "vatRate": p.get("vatRate", 20), "dimensionalWeight": p.get("dimensionalWeight") or 1,
+        "shipmentAddressId": 5746122, "returningAddressId": 5746123,
+        "images": [{"url": i["url"]} for i in p.get("images", [])], "attributes": attrs})
+print("hazirlanan:", len(items), "| ilk urun gorsel sayisi:", len(items[0]["images"]) if items else 0, "| ozellik sayisi:", len(items[0]["attributes"]) if items else 0)
 json.dump({"items": items}, open("/tmp/orumcek_upd.json", "w"), ensure_ascii=False)
 r = curl(["-X", "POST", "-H", UA, "-H", "Content-Type: application/json", "--data-binary", "@/tmp/orumcek_upd.json", f"{B}/products/unapproved-bulk-update"])
-print("guncelleme yaniti:", r[:700])
+print("guncelleme yaniti:", r[:600])
 try:
     bid = json.loads(r).get("batchRequestId")
 except Exception:
@@ -29,6 +52,8 @@ if bid:
         for it in j.get("items", []):
             print(it.get("status"), "|", "; ".join(it.get("failureReasons", [])))
     except Exception:
-        print("batch ham:", res[:700])
-for u in [f"{B}/products/unapproved?barcode=198502040981A", f"{B}/v2/products?barcode=198502040981A", f"{B}/products/unapproved-products?barcode=198502040981A"]:
-    print("probe", u.replace("https://", "HTTPS_"), "->", curl(["-H", UA, u])[:250])
+        print("batch ham:", res[:600])
+    for n in (1, 5, 9):
+        d = json.loads(curl(["-H", UA, f"{B}/products/unapproved?barcode=19850204098{n}A"]))
+        c = d.get("content", [{}])[0]
+        print("kontrol", n, "|", c.get("title"), "|", c.get("status"), "| spider yok:", "spider" not in (str(c.get("title")) + str(c.get("description"))).lower())
