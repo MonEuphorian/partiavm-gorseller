@@ -1,5 +1,6 @@
-GÖREV (sadece okuma, hiçbir şey değiştirme):
-1. curl -s -H "User-Agent: 597878 - SelfIntegration" "https://apigw.trendyol.com/integration/product/sellers/597878/products?productMainId=TYMKAM1&size=200" > /tmp/b.json
-2. python3 ile content listesindeki her ürün için şunları ayrı satırlarda düz metin yaz: önce barcode, sonra ürünün TÜM anahtarlarını (description, images, attributes hariç) anahtar=değer biçiminde tek satırda (özellikle blacklisted, onSale, locked, archived, rejectReasonDetails, productContentId, stockCode, listPrice, salePrice, quantity, pimCategoryId, brand, categoryName, dimensionalWeight, vatRate gibi alanlar), sonra görsel adresleri (URL'deki "https://" yerine "HTTPS_" yaz), sonra attributes listesi (attributeId:attributeValueId/attributeValue).
-3. Barkodlar: 1985020400562, 1985020400563, 1985020400564, 1985020400565, 1985020400566, 1985020400567, 1985020400568, 1985020400569 hepsi için yap.
-Çıktı: düz metin satırlar. Kod bloğu, tablo, liste işareti kullanma.
+GÖREV:
+1. curl -s -X POST -H "User-Agent: 597878 - SelfIntegration" -H "Content-Type: application/json" --data-binary @gonderim/bekleyen.json "https://apigw.trendyol.com/integration/product/sellers/597878/v2/products" ; dönen batchRequestId'yi not et (A).
+2. curl -s -X POST -H "User-Agent: 597878 - SelfIntegration" -H "Content-Type: application/json" --data-binary @gonderim/fiyatstok.json "https://apigw.trendyol.com/integration/inventory/sellers/597878/products/price-and-inventory" ; dönen batchRequestId'yi not et (B).
+3. 60 saniye bekle. Sonra GET https://apigw.trendyol.com/integration/product/sellers/597878/products/batch-requests/{A} ve {B} (aynı User-Agent ile). Her ürün için barkod|status|failureReasons metnini yaz.
+4. Sonra GET https://apigw.trendyol.com/integration/product/sellers/597878/products?productMainId=TYMKAM1&size=200 oku ve her ürün için barcode|quantity|salePrice|approved|onSale|blacklisted|rejectReasonDetails yaz.
+Çıktı: düz metin satırlar, kod bloğu/tablo/liste işareti yok, URL yazma. Dosyaları değiştirme.
