@@ -1,4 +1,5 @@
-GÖREV:
-1. curl -s -X POST -H "User-Agent: 597878 - SelfIntegration" -H "Content-Type: application/json" --data-binary @gonderim/bekleyen.json "https://apigw.trendyol.com/integration/product/sellers/597878/v2/products" ; dönen batchRequestId'yi al.
-2. 60 saniye bekle. Sonra GET https://apigw.trendyol.com/integration/product/sellers/597878/products/batch-requests/{batchId} (aynı User-Agent ile). Her ürün için barkod|status|failureReasons metnini yaz.
-Çıktı: düz metin satırlar, kod bloğu/tablo/liste işareti yok, URL yazma. Dosyaları değiştirme.
+GÖREV (sadece okuma, hiçbir şey değiştirme):
+1. python3 ile urllib.parse.quote kullanarak şu productMainId değerlerini sırayla dene: "Örümcek-1", "Orumcek-1", "ÖRÜMCEK-1", "örümcek-1". Her biri için curl -s -H "User-Agent: 597878 - SelfIntegration" "https://apigw.trendyol.com/integration/product/sellers/597878/products?productMainId=<kodlanmış değer>&size=200" > /tmp/o_N.json ; hangisinde content boş değilse onu kullan. Hangi değerin işe yaradığını ve totalElements sayısını yaz.
+2. content listesindeki her ürün için ayrı satırlarda düz metin yaz: barcode, sonra ürünün TÜM anahtarlarını (description, images, attributes hariç) anahtar=değer biçiminde tek satırda (özellikle blacklisted, blacklistReason, onSale, archived, locked, quantity, salePrice, listPrice, stockCode, productMainId, title), sonra görsel adresleri (URL'deki "https://" yerine "HTTPS_" yaz), sonra attributes listesi (attributeId:attributeValueId/attributeValue).
+3. İlk ürünün açıklamasını (< yerine [ ve > yerine ] yaz) ayrı bir satırda tam metin yaz.
+Çıktı: düz metin satırlar. Kod bloğu, tablo, liste işareti kullanma.
