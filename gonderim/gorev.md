@@ -1,2 +1,4 @@
 GÖREV:
-python3 gonderim/orumcek_guncelle.py komutunu çalıştır (yaklaşık 70 saniye sürer, bitmesini bekle). Betiğin bastığı satırları düz metin olarak aynen raporla. Kod bloğu, tablo, liste işareti kullanma. Betiği veya başka dosyaları değiştirme.
+1. curl -s -X POST -H "User-Agent: 597878 - SelfIntegration" -H "Content-Type: application/json" --data-binary @gonderim/bekleyen.json "https://apigw.trendyol.com/integration/product/sellers/597878/v2/products" ; dönen batchRequestId'yi al.
+2. 60 saniye bekle. Sonra GET https://apigw.trendyol.com/integration/product/sellers/597878/products/batch-requests/{batchId} (aynı User-Agent ile). Her ürün için barkod|status|failureReasons metnini yaz.
+Çıktı: düz metin satırlar, kod bloğu/tablo/liste işareti yok, URL yazma. Dosyaları değiştirme.
