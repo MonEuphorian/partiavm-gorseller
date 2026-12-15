@@ -1,5 +1,2 @@
-GÖREV (sadece okuma, hiçbir şey değiştirme):
-1. python3 ile urllib.parse.quote kullanarak şu productMainId değerlerini sırayla dene: "Örümcek-1", "Orumcek-1", "ÖRÜMCEK-1", "örümcek-1". Her biri için curl -s -H "User-Agent: 597878 - SelfIntegration" "https://apigw.trendyol.com/integration/product/sellers/597878/products?productMainId=<kodlanmış değer>&size=200" > /tmp/o_N.json ; hangisinde content boş değilse onu kullan. Hangi değerin işe yaradığını ve totalElements sayısını yaz.
-2. content listesindeki her ürün için ayrı satırlarda düz metin yaz: barcode, sonra ürünün TÜM anahtarlarını (description, images, attributes hariç) anahtar=değer biçiminde tek satırda (özellikle blacklisted, blacklistReason, onSale, archived, locked, quantity, salePrice, listPrice, stockCode, productMainId, title), sonra görsel adresleri (URL'deki "https://" yerine "HTTPS_" yaz), sonra attributes listesi (attributeId:attributeValueId/attributeValue).
-3. İlk ürünün açıklamasını (< yerine [ ve > yerine ] yaz) ayrı bir satırda tam metin yaz.
-Çıktı: düz metin satırlar. Kod bloğu, tablo, liste işareti kullanma.
+GÖREV:
+python3 gonderim/orumcek_yeniden.py komutunu çalıştır (çalışması yaklaşık 70 saniye sürer, bitmesini bekle). Betiğin bastığı satırları düz metin olarak aynen raporla: hazırlanan adet, her barkodun yaş değeri ve görsel sayısı, gönderim yanıtı, batch durumu, her ürünün barkod|status|failureReasons metni. Kod bloğu, tablo, liste işareti kullanma, URL yazma. Betiği veya başka dosyaları değiştirme.
