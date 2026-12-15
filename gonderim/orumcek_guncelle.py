@@ -9,6 +9,16 @@ def fix(t):
     return re.sub(r"(?i)spider[\s-]*man", "Örümcek Adam", t)
 def build():
     data = get(f"{B}/products?productMainId={q}&size=200")
+    if "content" not in data:
+        print("content yok, ham yanit:", json.dumps(data, ensure_ascii=False)[:600])
+        time.sleep(5)
+        data = {"content": []}
+        for i in range(1, 10):
+            d = get(f"{B}/products?barcode=19850204098{i}A")
+            if "content" not in d:
+                print("barkod", i, "ham yanit:", json.dumps(d, ensure_ascii=False)[:300])
+            else:
+                data["content"] += d["content"]
     out = []
     for p in data["content"]:
         if not p["barcode"].endswith("A"):
@@ -41,6 +51,10 @@ if bid:
     for it in res.get("items", []):
         print(it.get("status"), "|", "; ".join(it.get("failureReasons", [])))
 data = get(f"{B}/products?productMainId={q}&size=200")
+if "content" not in data:
+    data = {"content": []}
+    for i in range(1, 10):
+        data["content"] += get(f"{B}/products?barcode=19850204098{i}A").get("content", [])
 for p in data["content"]:
     if p["barcode"].endswith("A"):
         txt = (p["title"] + " " + p["description"]).lower()
