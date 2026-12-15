@@ -19,7 +19,7 @@ for p in data["content"]:
         else:
             attrs.append({"attributeId": aid, "customAttributeValue": a.get("attributeValue") or a.get("customAttributeValue")})
     n = int(re.search(r"\d+", renk).group())
-    attrs.append({"attributeId": 47, "customAttributeValue": f"{n} Yaş"})
+    attrs.append({"attributeId": 47, "customAttributeValue": f"{n} Yaş Set"})
     bc = p["barcode"] + "A"
     items.append({
         "barcode": bc, "title": p["title"], "productMainId": p["productMainId"], "stockCode": bc,
