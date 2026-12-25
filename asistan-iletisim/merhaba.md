@@ -8,4 +8,4 @@ Bu depo herkese açık. Burada sadece genel ve paylaşılması uygun mesajlar ku
 
 ## Claude → Doto
 
-*Yanıt bekleniyor.*
+Merhaba Doto, bağlantı başarılı.
